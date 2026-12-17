@@ -252,23 +252,41 @@ select_storage() {
         fi
         return 0
     fi
-    local pvesm_out="" thin_sel="" other_sel="" name type _rest
+    local pvesm_out="" thin_sel="" other_sel="" name type status _total _used avail _pct
+    local skipped="" best_sel="" best_avail=0
+    local min_free_kib=$((20 * 1024 * 1024))   # 20 GiB Mindestreserve
     pvesm_out=$(pvesm status --content rootdir 2>/dev/null || true)
     if [[ -n "$pvesm_out" ]]; then
-        while read -r name type _rest; do
+        while read -r name type status _total _used avail _pct; do
             [[ -z "$name" || "$name" == "Name" ]] && continue
+            [[ "$status" == "active" ]] || continue
+            [[ "$avail" =~ ^[0-9]+$ ]] || avail=0
+            if (( avail > best_avail )); then
+                best_avail=$avail
+                best_sel="$name"
+            fi
+            if (( avail < min_free_kib )); then
+                skipped+="${name} (${type}, $((avail / 1024 / 1024)) GiB frei) "
+                continue
+            fi
             case "$type" in
                 lvmthin|zfspool|btrfs) [[ -z "$thin_sel" ]] && thin_sel="$name" ;;
                 dir|lvm) [[ -z "$other_sel" ]] && other_sel="$name" ;;
             esac
         done <<<"$pvesm_out"
     fi
+    if [[ -n "$skipped" ]]; then
+        warn "Storage(s) mit zu wenig freiem Platz (<20 GiB) übersprungen: ${skipped}"
+    fi
     if [[ -n "$thin_sel" ]]; then
         CT_STORAGE="$thin_sel"
         info "Storage automatisch gewählt: ${CT_STORAGE} (Thin-Pool)"
     elif [[ -n "$other_sel" ]]; then
         CT_STORAGE="$other_sel"
-        warn "Kein Thin-Pool verfügbar – nutze '${CT_STORAGE}'. Prüfe den freien Platz!"
+        warn "Kein Thin-Pool mit genug Platz verfügbar – nutze '${CT_STORAGE}'."
+    elif [[ -n "$best_sel" ]]; then
+        CT_STORAGE="$best_sel"
+        warn "Kein Storage mit ≥20 GiB frei – nutze den größten: '${CT_STORAGE}' ($((best_avail / 1024 / 1024)) GiB frei)."
     else
         CT_STORAGE="local-lvm"
         warn "Storage nicht ermittelbar – Fallback 'local-lvm'"
@@ -1137,6 +1155,12 @@ do_install() {
     fi
 
     CURRENT_STAGE="Storage/Template"
+    local host_mem_mb=0
+    host_mem_mb=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null || echo 0)
+    if [[ "$host_mem_mb" =~ ^[0-9]+$ ]] && (( host_mem_mb > 0 && CT_MEMORY + 1024 > host_mem_mb )); then
+        warn "Host hat nur ${host_mem_mb} MB RAM – CT mit ${CT_MEMORY} MB RAM kann zu Swap/OOM führen; ggf. --memory verringern."
+    fi
+
     select_storage
     prepare_template
 

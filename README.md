@@ -23,6 +23,10 @@ Das Script:
   Upstream-Empfehlung, Debian 13 bevorzugt, `nesting=1,keyctl=1`, `onboot=1`, Hostname
   `fours`, nächste freie CT-ID ab 200). Das Template wird **arch-bewusst** gewählt
   (amd64/arm64 passend zum Host) und der Container-Start aktiv verifiziert.
+- wählt den Storage automatisch: Thin-Pools zuerst, aber nur mit **≥ 20 GiB frei**
+  (fast volle Thin-Pools werden mit Warnung übersprungen, damit z. B. ein zu 95 %
+  gefüllter `local-lvm` nicht den Host-Storage volllaufen lässt); warnt, wenn der Host
+  weniger RAM als den CT-Wert hat.
 - installiert **Docker CE** aus dem offiziellen Debian-Repository (`download.docker.com`).
 - klont das FOURS-Repo **gepinnt auf Tag `1.1.1-1`** (Commit `055b6bdc`, 2026-09-23) nach
   `/opt/fours` und baut die beiden Images `api1` (FastAPI/Python 3.13) und `nginx`

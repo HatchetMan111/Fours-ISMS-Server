@@ -285,6 +285,9 @@ echo "pvesm $*" >> "$HS/calls.log"
 echo "Name             Type     Status           Total            Used       Available        %"
 if [[ -f "$HS/pvesm_dir_only" ]]; then
     echo "local            dir      active        100000000        1000000         99000000    1.00%"
+elif [[ -f "$HS/pvesm_thin_full" ]]; then
+    echo "local            dir      active         71126168       30827788        36639628   43.34%"
+    echo "local-lvm        lvmthin  active        165195776      156622115         8573660   94.81%"
 else
     echo "local            dir      active        100000000        1000000         99000000    1.00%"
     echo "local-lvm        lvmthin  active        500000000        1000000        499000000    0.20%"
@@ -965,8 +968,18 @@ t "Install: Storage-Fallback bei dir-only"
 reset_state
 touch "$HS/pvesm_dir_only"
 ec=$(run_installer --yes); assert_exit 0 "$ec"
-assert_out "Kein Thin-Pool verfügbar"
+assert_out "Kein Thin-Pool mit genug Platz verfügbar"
 assert_fcontains "$HS/ct_200.create" "--rootfs local:64"
+
+t "Install: fast voller Thin-Pool (94,8 %) wird übersprungen → local"
+reset_state
+touch "$HS/pvesm_thin_full"
+ec=$(run_installer --yes); assert_exit 0 "$ec"
+assert_out "zu wenig freiem Platz"
+assert_out "local-lvm (lvmthin, 8 GiB frei)"
+assert_out "nutze 'local'"
+assert_fcontains "$HS/ct_200.create" "--rootfs local:64"
+assert_no_fcontains "$HS/ct_200.create" "--rootfs local-lvm"
 
 # ════════════════ C. Update ════════════════
 t "Update erhält Secrets/Admin und baut neu"
