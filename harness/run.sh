@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  🛡️  FOURS-Proxmox – Mock-Harness
+#  🛡️  Fours-ISMS-Server – Mock-Harness
 #  Testet install/fours.sh End-to-End gegen gemockte Proxmox-/Docker-Umgebung:
 #   - `unshare -rm` mappt den Harness-User auf root (EUID-Prüfung des Scripts)
 #   - pct/pveam/pvesm/curl/apt-get/docker/systemctl/hostname/getent/git als Mocks
@@ -782,7 +782,7 @@ UNIT_PATH="$MK/etc/systemd/system/fours.service"
 
 make_seed_cert
 echo "════════════════════════════════════════════════════════════"
-echo " 🛡️  FOURS-Proxmox Harness – $(date +%H:%M:%S)"
+echo " 🛡️  Fours-ISMS-Server Harness – $(date +%H:%M:%S)"
 echo "════════════════════════════════════════════════════════════"
 
 # ════════════════ A. Argumente & Grundlagen ════════════════

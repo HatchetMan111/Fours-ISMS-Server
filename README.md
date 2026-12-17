@@ -14,7 +14,7 @@ Grundlage: [Anleitung „FOURS – kostenloses ISMS für ISO 27001 … unter Deb
 ## Installation (Einzeiler, auf dem Proxmox-Host als root)
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/FOURS-Proxmox/main/install/fours.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Fours-ISMS-Server/main/install/fours.sh)"
 ```
 
 Das Script:
@@ -122,7 +122,7 @@ tatsächlich belegt.
 ```bash
 # Update auf den im Script gepinnten Stand (git fetch+checkout, Images neu bauen,
 # Stack neu starten; DB-Daten, Secrets, Zertifikat bleiben erhalten)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/FOURS-Proxmox/main/install/fours.sh)" --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Fours-ISMS-Server/main/install/fours.sh)" --update
 
 # Anderen Git-Tag/Commit einspielen
 ... " --update --version 1.1.2

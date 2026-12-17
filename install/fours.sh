@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  🛡️  FOURS ISMS – One-Click-Installer (Proxmox VE)
-#  Installer-Repo: https://github.com/HatchetMan111/FOURS-Proxmox
+#  Installer-Repo: https://github.com/HatchetMan111/Fours-ISMS-Server
 #
 #  Erstellt einen unprivilegierten LXC-Container (Debian 13) und installiert
 #  darin FOURS (https://gitlab.com/dss-it-security/fours, AGPL-3.0-or-later):
@@ -16,7 +16,7 @@
 #  landen in /root/fours-zugangsdaten.txt (chmod 600).
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/FOURS-Proxmox/main/install/fours.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Fours-ISMS-Server/main/install/fours.sh)"
 #
 #  Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --id 210 --ip 192.168.1.60/24 --gateway 192.168.1.1
@@ -64,7 +64,7 @@ TMP_DIR=""
 CURRENT_STAGE="Initialisierung"
 LOG_FILE="/tmp/${APP_NAME}-installer-$(date +%Y%m%d-%H%M%S).log"
 # shellcheck disable=SC2016  # Absicht: Literal, das zum Ausgeben gedacht ist
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/FOURS-Proxmox/main/install/fours.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Fours-ISMS-Server/main/install/fours.sh)"'
 
 # ── Farben & Logging ───────────────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -435,7 +435,7 @@ print_help() {
     cat <<'EOF'
 🛡️  FOURS ISMS – Proxmox-Installer (ISO 27001 / BSI IT-Grundschutz, dss-it-security/fours)
 
-Installation:   bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/FOURS-Proxmox/main/install/fours.sh)"
+Installation:   bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Fours-ISMS-Server/main/install/fours.sh)"
 
 Optionen (hinter dem schließenden Anführungszeichen anhängen, z. B. ... " --id 210):
   --id ID              Container-ID (Default: nächste freie ab 200)
